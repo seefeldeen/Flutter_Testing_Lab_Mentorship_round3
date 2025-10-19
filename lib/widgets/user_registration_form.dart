@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../utils/validation.dart';
+
 class UserRegistrationForm extends StatefulWidget {
   const UserRegistrationForm({super.key});
 
@@ -18,14 +20,19 @@ class _UserRegistrationFormState extends State<UserRegistrationForm> {
   String _message = '';
 
   bool isValidEmail(String email) {
-    return email.contains('@');
+    return ValidationHelper.isValidEmail(email);
   }
 
   bool isValidPassword(String password) {
-    return true;
+    return ValidationHelper.isValidPassword(password);
   }
 
   Future<void> _submitForm() async {
+    if (!_formKey.currentState!.validate()) {
+      // Don’t submit if form is invalid
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _message = '';
@@ -40,6 +47,7 @@ class _UserRegistrationFormState extends State<UserRegistrationForm> {
     });
   }
 
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -50,6 +58,7 @@ class _UserRegistrationFormState extends State<UserRegistrationForm> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextFormField(
+              key: const Key('nameField'),
               controller: _nameController,
               decoration: const InputDecoration(
                 labelText: 'Full Name',
@@ -67,6 +76,8 @@ class _UserRegistrationFormState extends State<UserRegistrationForm> {
             ),
             const SizedBox(height: 16),
             TextFormField(
+              key: const Key('emailField'),
+
               controller: _emailController,
               decoration: const InputDecoration(
                 labelText: 'Email',
@@ -85,6 +96,7 @@ class _UserRegistrationFormState extends State<UserRegistrationForm> {
             ),
             const SizedBox(height: 16),
             TextFormField(
+              key: const Key('passwordField'),
               controller: _passwordController,
               decoration: const InputDecoration(
                 labelText: 'Password',
@@ -104,6 +116,7 @@ class _UserRegistrationFormState extends State<UserRegistrationForm> {
             ),
             const SizedBox(height: 16),
             TextFormField(
+              key: const Key('confirmPasswordField'),
               controller: _confirmPasswordController,
               decoration: const InputDecoration(
                 labelText: 'Confirm Password',
@@ -122,6 +135,7 @@ class _UserRegistrationFormState extends State<UserRegistrationForm> {
             ),
             const SizedBox(height: 24),
             ElevatedButton(
+              key: Key('registerButton'),
               onPressed: _isLoading ? null : _submitForm,
               child: _isLoading
                   ? const CircularProgressIndicator()
@@ -133,7 +147,7 @@ class _UserRegistrationFormState extends State<UserRegistrationForm> {
                 child: Text(
                   _message,
                   style: TextStyle(
-                    color: _message.contains('successful')
+                    color: _message.contains('Registration successful!')
                         ? Colors.green
                         : Colors.red,
                     fontWeight: FontWeight.bold,
